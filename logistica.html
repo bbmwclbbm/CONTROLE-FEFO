@@ -226,6 +226,58 @@ select option{background:var(--surface);color:var(--text);}
 .chip.ghost{border-style:dashed;}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
 
+/* ---------- Analise para promocao ---------- */
+.insights{margin:0 0 40px;}
+.ins-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:16px;}
+@media (min-width:1024px){.ins-grid{grid-template-columns:repeat(12,minmax(0,1fr));} .ins-chart{grid-column:span 8;} .ins-stats{grid-column:span 4;}}
+.ins-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm);min-width:0;}
+.ins-title{font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.01em;margin:0;}
+.ins-sub{font-size:13px;color:var(--text-muted);margin:4px 0 0;line-height:1.5;max-width:70ch;}
+.risk-chart{position:relative;margin-top:16px;}
+.risk-chart svg{display:block;width:100%;height:auto;overflow:visible;}
+.rc-label{fill:var(--text-secondary);font-size:13px;font-family:var(--font-sans);}
+.rc-value{fill:var(--text);font-size:13px;font-weight:600;font-family:var(--font-sans);font-variant-numeric:tabular-nums;}
+.rc-tick{fill:var(--text-muted);font-size:11px;font-family:var(--font-sans);font-variant-numeric:tabular-nums;}
+.rc-grid{stroke:var(--border);stroke-width:1;}
+.rc-base{stroke:var(--border-strong);stroke-width:1;}
+.rc-bar{fill:var(--chart-mute);transition:fill .15s var(--ease),opacity .15s var(--ease);}
+.rc-row.on .rc-bar{fill:var(--chart-accent);}
+.rc-row{cursor:pointer;outline:none;}
+.rc-hit{fill:transparent;}
+.rc-row:hover .rc-hit, .rc-row:focus-visible .rc-hit{fill:var(--surface-2);}
+.rc-row:focus-visible .rc-hit{stroke:var(--accent);stroke-width:2;}
+.rc-tip{position:absolute;z-index:5;pointer-events:none;min-width:190px;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;box-shadow:0 8px 24px rgba(17,24,39,.14);padding:10px 12px;font-size:13px;line-height:1.45;color:var(--text-secondary);}
+:root[data-theme="boibom"] .rc-tip{box-shadow:0 8px 24px rgba(0,0,0,.35);}
+.rc-tip[hidden]{display:none;}
+.rc-tip .tip-value{display:block;font-size:16px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;}
+.rc-tip .tip-name{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.rc-tip .tip-key{width:12px;height:3px;border-radius:2px;background:var(--chart-accent);}
+.rc-tip .tip-key.off{background:var(--chart-mute);}
+.rc-note{margin:10px 0 0;font-size:13px;color:var(--text-muted);line-height:1.5;}
+.ins-details{margin-top:12px;font-size:13px;}
+.ins-details summary{cursor:pointer;color:var(--text-secondary);font-weight:600;width:max-content;border-radius:6px;padding:2px 4px;}
+.ins-details summary:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring);}
+.ins-table-wrap{overflow-x:auto;margin-top:12px;}
+.ins-table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4;min-width:0;}
+.ins-table th, .ins-table td{position:static;padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;background:transparent;box-shadow:none;white-space:nowrap;}
+.ins-table th{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-secondary);background:var(--surface-2);vertical-align:bottom;}
+.ins-table td.n, .ins-table th.n{text-align:right;font-variant-numeric:tabular-nums;}
+.ins-table td.prod{white-space:normal;min-width:220px;font-weight:500;color:var(--text);}
+.ins-table tr:last-child td{border-bottom:none;}
+.ins-table .strong{font-weight:700;color:var(--text);}
+.ins-table .muted{color:var(--text-muted);}
+.ins-stats{display:grid;grid-template-columns:1fr;gap:16px;align-content:start;}
+@media (min-width:640px) and (max-width:1023px){.ins-stats{grid-template-columns:repeat(3,minmax(0,1fr));}}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;box-shadow:var(--shadow-sm);}
+.stat .stat-label{font-size:14px;font-weight:500;color:var(--text-secondary);}
+.stat .stat-value{font-family:var(--font-display);font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:6px;color:var(--text);}
+.stat .stat-help{font-size:13px;color:var(--text-muted);margin-top:4px;line-height:1.45;}
+.ins-cands-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;}
+#candMore{margin-top:8px;}
+.ins-empty{padding:24px 4px;color:var(--text-muted);font-size:14px;}
+:root{--chart-accent:#1f4e78;--chart-mute:#bcc4ce;}
+:root[data-theme="boibom"]{--chart-accent:#6ab0f5;--chart-mute:#466a96;}
+
 /* ---------- Table ---------- */
 .table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;}
 .tablewrap{overflow:auto;max-height:calc(100vh - 140px);}
@@ -511,6 +563,35 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
         <p class="legend-hint">Selecione uma ou mais faixas.</p>
       </div>
       <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <section class="insights no-print" aria-labelledby="insTitle">
+    <div class="section-head">
+      <h2 class="section-title" id="insTitle">Análise para promoção</h2>
+      <span class="section-meta">Segue os filtros acima</span>
+    </div>
+    <div class="ins-grid">
+      <div class="ins-card ins-chart">
+        <h3 class="ins-title">Valor que vence por faixa de validade</h3>
+        <p class="ins-sub">Qtd. a vencer × preço de tabela. As faixas marcadas no filtro aparecem em azul; clique numa barra para marcar ou desmarcar.</p>
+        <div class="risk-chart" id="riskChart"></div>
+        <details class="ins-details">
+          <summary>Ver valores em tabela</summary>
+          <div class="ins-table-wrap" id="riskTable"></div>
+        </details>
+      </div>
+      <div class="ins-stats" id="insStats"></div>
+    </div>
+    <div class="ins-card ins-cands">
+      <div class="ins-cands-head">
+        <div>
+          <h3 class="ins-title">Candidatos a promoção</h3>
+          <p class="ins-sub">Produtos que, no ritmo da venda de ontem, não acabam antes de vencer. Considera só o disponível e vende primeiro o lote que vence antes (FEFO). Ordenado pelo valor que deve sobrar.</p>
+        </div>
+      </div>
+      <div class="ins-table-wrap" id="candTable"></div>
+      <button type="button" class="link-btn" id="candMore" hidden></button>
     </div>
   </section>
 
@@ -1088,6 +1169,263 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
 
     renderLegend();
     renderCards(list);
+    renderInsights(list);
+  }
+
+  /* ---------------- Analise para promocao ----------------
+     Grafico: valor (Qtd. a vencer x preco tabela) por faixa de validade,
+     seguindo todos os filtros menos as faixas (que sao o eixo do grafico).
+     Candidatos: projeta a venda diaria (venda de ontem) sobre o disponivel de
+     cada lote, consumindo primeiro o lote que vence antes (FEFO); o que nao
+     vende ate a validade e a "sobra". */
+  var candShowAll = false;
+
+  function analysisScope(){
+    var filFilial = document.getElementById('filFilial').value;
+    var busca = document.getElementById('filBusca').value.trim().toLowerCase();
+    var filStatus = document.getElementById('filStatus').value;
+    return items.filter(function(it){
+      if(filFilial && String(it.f) !== filFilial) return false;
+      if(busca && it.p.toLowerCase().indexOf(busca) === -1) return false;
+      if(fornSel.size && !fornSel.has(it.forn || '')) return false;
+      if(filStatus && (it.st || 'normal') !== filStatus) return false;
+      if(!matchesEstoqueFilter(it)) return false;
+      return true;
+    });
+  }
+
+  function fmtMoneyShort(n){
+    if(n >= 1e6) return 'R$ ' + (n / 1e6).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' mi';
+    if(n >= 1e3) return 'R$ ' + (n / 1e3).toLocaleString('pt-BR', {maximumFractionDigits: n >= 1e5 ? 0 : 1}) + ' mil';
+    return 'R$ ' + Math.round(n).toLocaleString('pt-BR');
+  }
+  function plural(n, um, varios){ return n === 1 ? um : varios; }
+
+  function bandTotals(scope){
+    var t = {};
+    BAND_DEFS.forEach(function(b){ t[b.key] = {key: b.key, label: b.label, value: 0, kg: 0, itens: 0, semPreco: 0}; });
+    scope.forEach(function(it){
+      var r = t[bandKey(it.d)];
+      r.itens++;
+      var qv = it.qv !== null && it.qv !== undefined ? it.qv : it.q;
+      if(it.s === null || it.s === undefined) r.semPreco++;
+      else r.value += (qv || 0) * it.s;
+      if((it.u || '').toUpperCase() === 'KG') r.kg += qv || 0;
+    });
+    return BAND_DEFS.map(function(b){ return t[b.key]; })
+      .filter(function(r){ return r.key !== 'sem' || r.itens > 0; });
+  }
+
+  function svgEl(name, attrs){
+    var el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for(var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function niceStep(v){
+    if(v <= 0) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+  }
+
+  function renderRiskChart(allRows){
+    var wrap = document.getElementById('riskChart');
+    wrap.innerHTML = '';
+    var rows = allRows.filter(function(r){ return r.key !== 'b5'; });
+    var longo = allRows.filter(function(r){ return r.key === 'b5'; })[0];
+    var W = Math.max(wrap.clientWidth, 300);
+    var labelW = 96, valueW = 96, rowH = 40, barH = 20, top = 4, axisH = 26;
+    var plotW = Math.max(W - labelW - valueW, 80);
+    var maxVal = Math.max.apply(null, rows.map(function(r){ return r.value; }));
+    var step = niceStep(maxVal / 4);
+    var ticks = Math.max(Math.ceil(maxVal / step), 1);
+    var max = step * ticks;
+    var H = top + rows.length * rowH + axisH;
+    var svg = svgEl('svg', {viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'group', 'aria-label': 'Valor que vence por faixa de validade'});
+    for(var i=0; i<=ticks; i++){
+      var x = labelW + plotW * i / ticks;
+      svg.appendChild(svgEl('line', {x1: x, x2: x, y1: top, y2: top + rows.length * rowH, class: i === 0 ? 'rc-base' : 'rc-grid'}));
+      var showLabel = plotW / ticks >= 72 || i === 0 || i === ticks;
+      if(showLabel){
+        var t = svgEl('text', {x: x, y: H - 6, 'text-anchor': i === 0 ? 'start' : (i === ticks && plotW / ticks < 72 ? 'end' : 'middle'), class: 'rc-tick'});
+        t.textContent = i === 0 ? 'R$ 0' : fmtMoneyShort(max * i / ticks);
+        svg.appendChild(t);
+      }
+    }
+    var tip = document.createElement('div'); tip.className = 'rc-tip'; tip.hidden = true;
+    rows.forEach(function(r, idx){
+      var y = top + idx * rowH;
+      var on = activeBands.has(r.key);
+      var g = svgEl('g', {class: 'rc-row' + (on ? ' on' : ''), tabindex: '0', role: 'button',
+        'aria-pressed': on ? 'true' : 'false',
+        'aria-label': r.label + ': ' + fmtMoney(r.value) + ', ' + r.itens + ' ' + plural(r.itens, 'item', 'itens') + '. ' + (on ? 'Faixa marcada' : 'Faixa desmarcada')});
+      g.appendChild(svgEl('rect', {x: 0, y: y + 2, width: W, height: rowH - 4, rx: 8, class: 'rc-hit'}));
+      var lab = svgEl('text', {x: 4, y: y + rowH / 2 + 4.5, class: 'rc-label'}); lab.textContent = r.label;
+      g.appendChild(lab);
+      var w = r.value > 0 ? Math.max(plotW * r.value / max, 3) : 0;
+      if(w > 0){
+        var by = y + (rowH - barH) / 2, rad = Math.min(4, w);
+        g.appendChild(svgEl('path', {class: 'rc-bar', d: 'M' + labelW + ',' + by + 'H' + (labelW + w - rad) +
+          'Q' + (labelW + w) + ',' + by + ' ' + (labelW + w) + ',' + (by + rad) + 'V' + (by + barH - rad) +
+          'Q' + (labelW + w) + ',' + (by + barH) + ' ' + (labelW + w - rad) + ',' + (by + barH) + 'H' + labelW + 'Z'}));
+      }
+      var val = svgEl('text', {x: labelW + w + 8, y: y + rowH / 2 + 4.5, class: 'rc-value'});
+      val.textContent = r.value > 0 ? fmtMoneyShort(r.value) : (r.itens ? 'sem preço' : '-');
+      g.appendChild(val);
+      function showTip(){
+        tip.innerHTML = '';
+        var name = document.createElement('div'); name.className = 'tip-name';
+        var key = document.createElement('span'); key.className = 'tip-key' + (on ? '' : ' off');
+        var nm = document.createElement('span'); nm.textContent = r.label;
+        name.appendChild(key); name.appendChild(nm);
+        var v = document.createElement('span'); v.className = 'tip-value'; v.textContent = fmtMoney(r.value);
+        var l1 = document.createElement('div'); l1.textContent = fmtQty(Math.round(r.kg * 1000) / 1000) + ' kg (itens em KG)';
+        var l2 = document.createElement('div'); l2.textContent = r.itens + ' ' + plural(r.itens, 'item', 'itens') + (r.semPreco ? ' · ' + r.semPreco + ' sem preço' : '');
+        tip.appendChild(name); tip.appendChild(v); tip.appendChild(l1); tip.appendChild(l2);
+        tip.hidden = false;
+        var left = Math.min(labelW + w + 12, W - 200);
+        tip.style.left = Math.max(left, 0) + 'px';
+        tip.style.top = (y + rowH) + 'px';
+      }
+      g.addEventListener('pointerenter', showTip);
+      g.addEventListener('focus', showTip);
+      g.addEventListener('pointerleave', function(){ tip.hidden = true; });
+      g.addEventListener('blur', function(){ tip.hidden = true; });
+      function toggle(){
+        if(activeBands.has(r.key)) activeBands.delete(r.key); else activeBands.add(r.key);
+        render();
+        var again = document.querySelectorAll('#riskChart .rc-row')[idx];
+        if(again) again.focus();
+      }
+      g.addEventListener('click', toggle);
+      g.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
+      svg.appendChild(g);
+    });
+    wrap.appendChild(svg);
+    wrap.appendChild(tip);
+    if(longo && longo.itens){
+      var note = document.createElement('p'); note.className = 'rc-note';
+      note.textContent = '60+ dias: ' + fmtMoneyShort(longo.value) + ' em ' + longo.itens + ' ' + plural(longo.itens, 'item', 'itens') +
+        '. Estoque de longo prazo, fora do gráfico para não achatar as faixas urgentes (está na tabela abaixo).';
+      wrap.appendChild(note);
+    }
+  }
+
+  function renderRiskTable(rows){
+    var box = document.getElementById('riskTable');
+    box.innerHTML = '';
+    var table = document.createElement('table'); table.className = 'ins-table';
+    var thead = document.createElement('thead'); var trh = document.createElement('tr');
+    [['Faixa',''],['Valor','n'],['Kg (itens em KG)','n'],['Itens','n'],['Sem preço','n']].forEach(function(h){
+      var th = document.createElement('th'); th.textContent = h[0]; if(h[1]) th.className = h[1]; trh.appendChild(th);
+    });
+    thead.appendChild(trh); table.appendChild(thead);
+    var tb = document.createElement('tbody');
+    rows.forEach(function(r){
+      var tr = document.createElement('tr');
+      [[r.label,''],[fmtMoney(r.value),'n'],[fmtQty(Math.round(r.kg*1000)/1000),'n'],[String(r.itens),'n'],[String(r.semPreco),'n']].forEach(function(c){
+        var td = document.createElement('td'); td.textContent = c[0]; if(c[1]) td.className = c[1]; tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb); box.appendChild(table);
+  }
+
+  function promoCandidates(scope){
+    var groups = {};
+    scope.forEach(function(it){
+      if(it.st === 'avaria' || it.d === null || it.d === undefined || it.d < 0) return;
+      var k = productKey(it.p, it.f);
+      (groups[k] = groups[k] || []).push(it);
+    });
+    var out = [];
+    Object.keys(groups).forEach(function(k){
+      var lots = groups[k].slice().sort(function(a, b){ return a.d - b.d; });
+      var venda = 0;
+      lots.forEach(function(it){ if(it.saiu > 0) venda = it.saiu; });
+      var antes = 0;
+      lots.forEach(function(it){
+        var disp = Math.max(it.q || 0, 0);
+        if(disp <= 0){ return; }
+        var vendido = Math.min(Math.max(venda * it.d - antes, 0), disp);
+        var sobra = Math.round((disp - vendido) * 1000) / 1000;
+        antes += disp;
+        if(sobra <= 0.0005) return;
+        out.push({it: it, venda: venda, disp: disp, sobra: sobra,
+          diasVender: venda > 0 ? antes / venda : null,
+          valor: it.s !== null && it.s !== undefined ? sobra * it.s : null});
+      });
+    });
+    out.sort(function(a, b){ return (b.valor || 0) - (a.valor || 0) || a.it.d - b.it.d; });
+    return out;
+  }
+
+  function renderCandTable(cands){
+    var box = document.getElementById('candTable');
+    var more = document.getElementById('candMore');
+    box.innerHTML = '';
+    if(!cands.length){
+      var p = document.createElement('p'); p.className = 'ins-empty';
+      p.textContent = 'Nenhum produto da seleção atual deve sobrar no ritmo de venda de ontem.';
+      box.appendChild(p); more.hidden = true; return;
+    }
+    var LIMIT = 8;
+    var shown = candShowAll ? cands : cands.slice(0, LIMIT);
+    var table = document.createElement('table'); table.className = 'ins-table';
+    var thead = document.createElement('thead'); var trh = document.createElement('tr');
+    [['Produto',''],['Filial',''],['Dias a vencer','n'],['Disponível','n'],['Venda de ontem','n'],['Dias p/ vender','n'],['Sobra estimada','n'],['Valor da sobra','n']].forEach(function(h){
+      var th = document.createElement('th'); th.textContent = h[0]; if(h[1]) th.className = h[1]; trh.appendChild(th);
+    });
+    thead.appendChild(trh); table.appendChild(thead);
+    var tb = document.createElement('tbody');
+    shown.forEach(function(c){
+      var tr = document.createElement('tr');
+      function cell(text, cls){ var td = document.createElement('td'); td.textContent = text; if(cls) td.className = cls; tr.appendChild(td); return td; }
+      cell(c.it.p, 'prod');
+      cell('Filial ' + c.it.f, 'muted');
+      var tdD = cell('', 'n'); var pill = document.createElement('span'); pill.className = 'dias dias-' + bandKey(c.it.d); pill.textContent = c.it.d; tdD.appendChild(pill);
+      cell(fmtQty(c.disp) + ' ' + (c.it.u || '').toLowerCase(), 'n');
+      cell(c.venda > 0 ? fmtQty(c.venda) : 'sem venda', c.venda > 0 ? 'n' : 'n muted');
+      cell(c.diasVender === null ? '-' : Math.ceil(c.diasVender) + ' dias', 'n');
+      cell(fmtQty(c.sobra) + ' ' + (c.it.u || '').toLowerCase(), 'n');
+      cell(c.valor === null ? 'sem preço' : fmtMoney(c.valor), c.valor === null ? 'n muted' : 'n strong');
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb); box.appendChild(table);
+    more.hidden = cands.length <= LIMIT;
+    more.textContent = candShowAll ? 'Mostrar só os 8 primeiros' : 'Ver todos os ' + cands.length + ' candidatos';
+  }
+
+  function renderInsights(){
+    var scope = analysisScope();
+    var rows = bandTotals(scope);
+    renderRiskChart(rows);
+    renderRiskTable(rows);
+    var cands = promoCandidates(scope).filter(function(c){ return activeBands.has(bandKey(c.it.d)); });
+    renderCandTable(cands);
+    var emRisco = rows.filter(function(r){ return activeBands.has(r.key); }).reduce(function(n, r){ return n + r.value; }, 0);
+    var sobraValor = cands.reduce(function(n, c){ return n + (c.valor || 0); }, 0);
+    var semVenda = cands.filter(function(c){ return !(c.venda > 0); }).length;
+    var stats = document.getElementById('insStats');
+    stats.innerHTML = '';
+    [['Valor nas faixas marcadas', fmtMoney(emRisco), 'Estoque físico dessas validades, pelo preço de tabela'],
+     ['Valor que deve sobrar', fmtMoney(sobraValor), 'Disponível que não vende antes de vencer, no ritmo de ontem'],
+     ['Produtos para promover', String(cands.length), semVenda ? semVenda + ' ' + plural(semVenda, 'deles não teve venda ontem', 'deles não tiveram venda ontem') : 'Todos tiveram alguma venda ontem']
+    ].forEach(function(s){
+      var d = document.createElement('div'); d.className = 'stat';
+      var l = document.createElement('div'); l.className = 'stat-label'; l.textContent = s[0];
+      var v = document.createElement('div'); v.className = 'stat-value'; v.textContent = s[1];
+      var h = document.createElement('div'); h.className = 'stat-help'; h.textContent = s[2];
+      d.appendChild(l); d.appendChild(v); d.appendChild(h); stats.appendChild(d);
+    });
+  }
+
+  document.getElementById('candMore').addEventListener('click', function(){ candShowAll = !candShowAll; renderInsights(); });
+  if(window.ResizeObserver){
+    var lastW = 0;
+    new ResizeObserver(function(entries){
+      var w = Math.round(entries[0].contentRect.width);
+      if(w && w !== lastW){ lastW = w; if(items.length) renderInsights(); }
+    }).observe(document.getElementById('riskChart'));
   }
 
   function renderCards(list){

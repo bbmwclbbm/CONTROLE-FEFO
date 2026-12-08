@@ -101,6 +101,7 @@ td input, td select{
 td input:hover, td select:hover{border-color:var(--border-strong);}
 td input:focus, td select:focus{border-color:var(--accent);outline:none;background:var(--surface);}
 td.produto{max-width:260px;}
+.end-tag{display:inline-block;font-size:10px;line-height:1.4;padding:0 6px;margin-left:6px;border:1px solid var(--border-strong);border-radius:8px;color:var(--text-secondary);background:var(--surface);white-space:nowrap;}
 button.produto-view{display:block;width:100%;max-width:240px;text-align:left;background:transparent;
   border:1px solid transparent;border-radius:6px;color:var(--text);font-size:13px;padding:5px 6px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
@@ -566,10 +567,10 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
     if(dbReady) syncToDb();
   }
   function stripId(it){
-    return {_id:it._id, p:it.p,f:it.f,u:it.u,q:it.q,d:it.d,v:it.v,c:it.c,s:it.s,st:it.st,bloq:it.bloq,pend:it.pend};
+    return {_id:it._id, p:it.p,f:it.f,u:it.u,q:it.q,d:it.d,v:it.v,c:it.c,s:it.s,st:it.st,bloq:it.bloq,pend:it.pend,forn:it.forn,n:it.n};
   }
   function dbBody(it){
-    return {p:it.p,f:it.f,u:it.u,q:it.q,d:it.d,v:it.v,c:it.c,s:it.s,st:it.st,bloq:it.bloq,pend:it.pend};
+    return {p:it.p,f:it.f,u:it.u,q:it.q,d:it.d,v:it.v,c:it.c,s:it.s,st:it.st,bloq:it.bloq,pend:it.pend,forn:it.forn,n:it.n};
   }
   function isAvaria(it){ return it.st === 'avaria'; }
 
@@ -1026,13 +1027,14 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
 
     var currentTotals = {};
     items.forEach(function(it){
+      if(it.st === 'avaria') return;
       var key = productKey(it.p, it.f);
       currentTotals[key] = (currentTotals[key] || 0) + (it.q || 0);
     });
 
     items.forEach(function(it){
       var key = productKey(it.p, it.f);
-      if(prevTotals.hasOwnProperty(key)){
+      if(it.st !== 'avaria' && prevTotals.hasOwnProperty(key)){
         /* Arredonda pra 3 casas - soma de varios floats (parseFloat por
            linha) gera ruido de ponto flutuante tipo 22.680000000000007,
            que o Excel em pt-BR le errado (confunde o ponto com separador
@@ -1196,6 +1198,8 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
       }, it.p);
     });
     td.appendChild(btn);
+    var tag = enderecosTag(it);
+    if(tag) td.appendChild(tag);
     return td;
   }
 
@@ -1352,7 +1356,10 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
       sumCusto += totalCusto;
       if(totalVenda !== null){ sumVenda += totalVenda; hasVenda = true; }
 
-      tr.appendChild(td(it.p));
+      var tdProd = td(it.p);
+      var tag = enderecosTag(it);
+      if(tag) tdProd.appendChild(tag);
+      tr.appendChild(tdProd);
       tr.appendChild(td(it.f ? 'Filial ' + it.f : '-'));
       tr.appendChild(td(it.u || '-'));
       tr.appendChild(td(fmtQty(it.q), true));
@@ -1760,7 +1767,32 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
         result.push({p: prodStr, f: filial, u: un, q: qtd, d: dias, v: valid, c: custo, s: venda, st: itemStatus, bloq: bloq, pend: pend, forn: forn, status: status, note: note});
       }
     }
-    return {items: result};
+    return {items: consolidateItems(result)};
+  }
+
+  /* A 1707 traz uma linha por endereco do armazem: junta as do mesmo produto+filial+validade+status somando a quantidade. */
+  function consolidateItems(list){
+    var map = {}, out = [];
+    list.forEach(function(it){
+      var key = [String(it.p).split(' - ')[0].trim(), it.f, it.v, it.st || 'normal'].join('|');
+      var g = map[key];
+      if(!g){
+        g = Object.assign({}, it, {n: it.n || 1});
+        map[key] = g; out.push(g);
+      } else {
+        g.q = Math.round(((g.q || 0) + (it.q || 0)) * 1000) / 1000;
+        g.n += it.n || 1;
+      }
+    });
+    return out;
+  }
+
+  function enderecosTag(it){
+    if(!(it.n > 1)) return null;
+    var s = document.createElement('span');
+    s.className = 'end-tag';
+    s.textContent = it.n + ' endereços';
+    return s;
   }
 
   document.getElementById('btnProcessar').addEventListener('click', async function(){
@@ -1854,7 +1886,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
       }
 
       items = res.items.map(function(it){
-        return {_id:'auto-'+Math.random().toString(36).slice(2,10), p:it.p, f:it.f||'1', st:it.st||'normal', u:it.u, q:it.q, d:it.d, v:it.v, c:it.c||0, s:it.s, bloq:it.bloq, pend:it.pend};
+        return {_id:'auto-'+Math.random().toString(36).slice(2,10), p:it.p, f:it.f||'1', st:it.st||'normal', u:it.u, q:it.q, d:it.d, v:it.v, c:it.c||0, s:it.s, bloq:it.bloq, pend:it.pend, forn:it.forn, n:it.n};
       });
       saveItems(); render();
       touchImportMeta(items.length, 'replace');
@@ -1925,7 +1957,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
   });
   function commitPreview(replace){
     var toAdd = previewItems.map(function(it){
-      return {_id:'n-'+Math.random().toString(36).slice(2,8), p:it.p, f:it.f||'1', st:it.st||'normal', u:it.u, q:it.q, d:it.d, v:it.v, c:it.c||0, s:it.s, bloq:it.bloq, pend:it.pend};
+      return {_id:'n-'+Math.random().toString(36).slice(2,8), p:it.p, f:it.f||'1', st:it.st||'normal', u:it.u, q:it.q, d:it.d, v:it.v, c:it.c||0, s:it.s, bloq:it.bloq, pend:it.pend, forn:it.forn, n:it.n};
     });
     items = replace ? toAdd : items.concat(toAdd);
     previewItems = [];

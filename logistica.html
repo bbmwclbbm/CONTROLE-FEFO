@@ -160,6 +160,37 @@ select:hover, input[type=text]:hover{border-color:var(--text-muted);}
 select:focus-visible, input[type=text]:focus-visible{border-color:var(--accent);}
 select option{background:var(--surface);color:var(--text);}
 
+/* ---------- Fornecedor (lista com pesquisa) ---------- */
+.combo{position:relative;}
+.combo-btn{
+  position:relative;width:100%;height:42px;display:flex;align-items:center;padding:0 36px 0 12px;
+  font:inherit;font-size:14px;text-align:left;color:var(--text);background:var(--surface);
+  border:1px solid var(--border-strong);border-radius:10px;cursor:pointer;
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease);
+}
+.combo-btn:hover{border-color:var(--text-muted);}
+.combo-btn[aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring);}
+.combo-btn::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:translateY(-70%) rotate(45deg);transition:transform .15s var(--ease);}
+.combo-btn[aria-expanded="true"]::after{transform:translateY(-30%) rotate(225deg);}
+.combo-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.combo-pop{
+  position:absolute;z-index:30;top:calc(100% + 6px);right:0;width:max(100%, 360px);max-width:calc(100vw - 32px);
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:0 12px 32px rgba(17,24,39,.14),0 2px 6px rgba(17,24,39,.06);padding:10px;
+}
+:root[data-theme="boibom"] .combo-pop{border-color:var(--border-strong);box-shadow:0 12px 32px rgba(0,0,0,.35);}
+.combo-pop[hidden]{display:none;}
+.combo-list{list-style:none;margin:8px 0 0;padding:0;max-height:288px;overflow:auto;}
+.combo-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;cursor:pointer;color:var(--text);}
+.combo-opt.active{background:var(--surface-2);}
+.combo-opt[aria-selected="true"]{font-weight:600;color:var(--accent);}
+.combo-opt .combo-count{flex:0 0 auto;font-size:12.5px;font-weight:500;color:var(--text-muted);font-variant-numeric:tabular-nums;}
+.combo-opt.zero{color:var(--text-muted);}
+.combo-opt.pattern{font-weight:600;border-bottom:1px solid var(--border);border-radius:8px 8px 0 0;margin-bottom:4px;}
+.combo-empty{padding:12px 10px;font-size:14px;color:var(--text-muted);}
+.combo-hint{margin:8px 2px 2px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;line-height:1.5;color:var(--text-muted);}
+.combo-hint b{color:var(--text-secondary);font-weight:600;}
+
 .bands{margin-top:20px;padding-top:20px;border-top:1px solid var(--border);}
 .bands-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 12px;}
 .bands-head strong{font-size:13px;font-weight:600;color:var(--text-secondary);}
@@ -433,14 +464,23 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
           </select>
         </span>
       </label>
-      <label class="field f-forn">
-        <span>Fornecedor</span>
-        <span class="control select">
-          <select id="filFornecedor">
-            <option value="">Todos os fornecedores</option>
-          </select>
-        </span>
-      </label>
+      <div class="field f-forn">
+        <span id="fornLabel">Fornecedor</span>
+        <div class="combo" id="fornCombo">
+          <button type="button" class="combo-btn" id="fornBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fornLabel fornBtnText"><span id="fornBtnText">Todos os fornecedores</span></button>
+          <div class="combo-pop" id="fornPop" hidden>
+            <span class="control">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="fornSearch" placeholder="Pesquisar fornecedor" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="fornList" aria-expanded="true">
+            </span>
+            <ul class="combo-list" id="fornList" role="listbox" aria-labelledby="fornLabel"></ul>
+            <p class="combo-hint">Use <b>%</b> como curinga: <b>%kadao%</b> contém, <b>kadao%</b> começa com, <b>%bovino</b> termina com.</p>
+          </div>
+        </div>
+        <select id="filFornecedor" hidden aria-hidden="true" tabindex="-1">
+          <option value="">Todos os fornecedores</option>
+        </select>
+      </div>
     </div>
     <div class="bands">
       <div class="bands-head">
@@ -591,30 +631,193 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     var filForn = document.getElementById('filFornecedor').value;
     return items.filter(function(it){
       if(filFilial && String(it.f) !== filFilial) return false;
-      if(filForn && (it.forn || '') !== filForn) return false;
+      if(filForn && !fornFilterMatch(filForn, it.forn)) return false;
       if(busca && it.p.toLowerCase().indexOf(busca) === -1) return false;
       return true;
     });
   }
 
-  /* Preenche o filtro de fornecedor com os nomes reais que vieram da 8211
-     nova (campo FORNECEDOR). Arquivos no formato antigo (sem cabecalho) nao
-     tem esse dado - nesse caso a lista fica so com "Todos". Mantem a opcao
-     selecionada se ela continuar existindo depois de reimportar. */
+  /* O filtro guarda um nome exato ou um padrao "like:%kadao%" (todos os
+     fornecedores cujo nome combina). */
+  function fornFilterMatch(filtro, forn){
+    if(filtro.indexOf('like:') === 0) return !!forn && fornMatcher(filtro.slice(5))(forn);
+    return (forn || '') === filtro;
+  }
+
+  /* Lista de fornecedores: so os que tem itens na selecao atual (filial,
+     busca, faixas, status e estoque - tudo menos o proprio fornecedor), com
+     a contagem de itens. O fornecedor escolhido continua na lista com (0)
+     se outro filtro esvaziar a selecao dele. */
+  var fornOptions = [];
+  var fornActive = -1;
+
+  function supplierScope(){
+    var filFilial = document.getElementById('filFilial').value;
+    var busca = document.getElementById('filBusca').value.trim().toLowerCase();
+    var filStatus = document.getElementById('filStatus').value;
+    return items.filter(function(it){
+      if(filFilial && String(it.f) !== filFilial) return false;
+      if(busca && it.p.toLowerCase().indexOf(busca) === -1) return false;
+      if(!activeBands.has(bandKey(it.d))) return false;
+      if(filStatus && (it.st || 'normal') !== filStatus) return false;
+      if(!matchesEstoqueFilter(it)) return false;
+      return true;
+    });
+  }
+
   function populateFornecedorOptions(){
     var sel = document.getElementById('filFornecedor');
     var atual = sel.value;
-    var nomes = {};
-    items.forEach(function(it){ if(it.forn) nomes[it.forn] = true; });
-    var lista = Object.keys(nomes).sort(function(a,b){ return a.localeCompare(b, 'pt-BR'); });
+    var counts = {};
+    supplierScope().forEach(function(it){ if(it.forn) counts[it.forn] = (counts[it.forn] || 0) + 1; });
+    var isLike = atual.indexOf('like:') === 0;
+    if(atual && !isLike && !counts[atual]) counts[atual] = 0;
+    fornOptions = Object.keys(counts).sort(function(a,b){ return a.localeCompare(b, 'pt-BR'); })
+      .map(function(nome){ return {name: nome, count: counts[nome]}; });
     sel.innerHTML = '<option value="">Todos os fornecedores</option>';
-    lista.forEach(function(nome){
+    fornOptions.forEach(function(o){
       var opt = document.createElement('option');
-      opt.value = nome; opt.textContent = nome;
+      opt.value = o.name; opt.textContent = o.name;
       sel.appendChild(opt);
     });
-    if(lista.indexOf(atual) > -1) sel.value = atual;
+    if(isLike){
+      var likeOpt = document.createElement('option');
+      likeOpt.value = atual; likeOpt.textContent = atual.slice(5);
+      sel.appendChild(likeOpt);
+    }
+    sel.value = atual;
+    var txt = document.getElementById('fornBtnText');
+    if(isLike){
+      var m = fornMatcher(atual.slice(5));
+      var n = fornOptions.reduce(function(t, o){ return t + (m(o.name) ? o.count : 0); }, 0);
+      txt.textContent = 'Combina com ' + atual.slice(5) + ' (' + n + ')';
+    } else {
+      txt.textContent = atual ? atual + ' (' + counts[atual] + ')' : 'Todos os fornecedores';
+    }
+    if(!document.getElementById('fornPop').hidden) renderFornList();
   }
+
+  function normalizeText(t){
+    return String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  }
+  /* "%" funciona como curinga (igual ao LIKE do SQL): %kadao% contem,
+     kadao% comeca com, %bovino termina com. Sem "%", procura "contem". */
+  function fornMatcher(query){
+    var q = normalizeText(query.trim());
+    if(!q) return function(){ return true; };
+    if(q.indexOf('%') === -1) return function(name){ return normalizeText(name).indexOf(q) > -1; };
+    var re = new RegExp('^' + q.split('%').map(function(part){
+      return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }).join('.*') + '$');
+    return function(name){ return re.test(normalizeText(name)); };
+  }
+
+  function renderFornList(){
+    var list = document.getElementById('fornList');
+    var match = fornMatcher(document.getElementById('fornSearch').value);
+    var atual = document.getElementById('filFornecedor').value;
+    var total = fornOptions.reduce(function(n, o){ return n + o.count; }, 0);
+    var shown = [{name: '', label: 'Todos os fornecedores', count: total}]
+      .concat(fornOptions.filter(function(o){ return match(o.name); }).map(function(o){ return {name: o.name, label: o.name, count: o.count}; }));
+    var query = document.getElementById('fornSearch').value.trim();
+    if(query){
+      shown = shown.slice(1);
+      if(shown.length){
+        var sum = shown.reduce(function(n, o){ return n + o.count; }, 0);
+        shown.unshift({name: 'like:' + query, label: 'Todos que combinam com “' + query + '”', count: sum, pattern: true});
+      }
+    }
+    list.innerHTML = '';
+    if(!shown.length){
+      var empty = document.createElement('li'); empty.className = 'combo-empty';
+      empty.textContent = 'Nenhum fornecedor encontrado com esse nome na seleção atual.';
+      list.appendChild(empty);
+      fornActive = -1;
+      return;
+    }
+    if(fornActive >= shown.length) fornActive = shown.length - 1;
+    shown.forEach(function(o, i){
+      var li = document.createElement('li');
+      li.className = 'combo-opt' + (o.count === 0 ? ' zero' : '') + (o.pattern ? ' pattern' : '') + (i === fornActive ? ' active' : '');
+      li.id = 'fornOpt' + i;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', o.name === atual ? 'true' : 'false');
+      li.dataset.value = o.name;
+      var name = document.createElement('span'); name.textContent = o.label;
+      var count = document.createElement('span'); count.className = 'combo-count';
+      count.textContent = o.count + (o.count === 1 ? ' item' : ' itens');
+      li.appendChild(name); li.appendChild(count);
+      li.addEventListener('mousedown', function(e){ e.preventDefault(); chooseForn(o.name); });
+      li.addEventListener('mousemove', function(){ if(fornActive !== i){ fornActive = i; highlightForn(); } });
+      list.appendChild(li);
+    });
+    highlightForn();
+  }
+
+  function highlightForn(){
+    var opts = document.querySelectorAll('#fornList .combo-opt');
+    opts.forEach(function(li, i){ li.classList.toggle('active', i === fornActive); });
+    var input = document.getElementById('fornSearch');
+    if(fornActive > -1 && opts[fornActive]){
+      input.setAttribute('aria-activedescendant', opts[fornActive].id);
+      opts[fornActive].scrollIntoView({block: 'nearest'});
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  function openForn(){
+    var pop = document.getElementById('fornPop');
+    if(!pop.hidden) return;
+    pop.hidden = false;
+    document.getElementById('fornBtn').setAttribute('aria-expanded', 'true');
+    var input = document.getElementById('fornSearch');
+    input.value = '';
+    var atual = document.getElementById('filFornecedor').value;
+    fornActive = atual && atual.indexOf('like:') !== 0 ? fornOptions.findIndex(function(o){ return o.name === atual; }) + 1 : 0;
+    renderFornList();
+    input.focus();
+  }
+  function closeForn(focusButton){
+    var pop = document.getElementById('fornPop');
+    if(pop.hidden) return;
+    pop.hidden = true;
+    document.getElementById('fornBtn').setAttribute('aria-expanded', 'false');
+    if(focusButton) document.getElementById('fornBtn').focus();
+  }
+  function chooseForn(value){
+    var sel = document.getElementById('filFornecedor');
+    closeForn(true);
+    if(sel.value === value) return;
+    if(![].some.call(sel.options, function(o){ return o.value === value; })){
+      var opt = document.createElement('option'); opt.value = value; opt.textContent = value;
+      sel.appendChild(opt);
+    }
+    sel.value = value;
+    sel.dispatchEvent(new Event('change'));
+  }
+
+  document.getElementById('fornBtn').addEventListener('click', function(){
+    if(document.getElementById('fornPop').hidden) openForn(); else closeForn(false);
+  });
+  document.getElementById('fornBtn').addEventListener('keydown', function(e){
+    if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); openForn(); }
+  });
+  document.getElementById('fornSearch').addEventListener('input', function(){
+    fornActive = 0;
+    renderFornList();
+  });
+  document.getElementById('fornSearch').addEventListener('keydown', function(e){
+    var opts = document.querySelectorAll('#fornList .combo-opt');
+    if(e.key === 'ArrowDown'){ e.preventDefault(); if(opts.length){ fornActive = Math.min(fornActive + 1, opts.length - 1); highlightForn(); } }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); if(opts.length){ fornActive = Math.max(fornActive - 1, 0); highlightForn(); } }
+    else if(e.key === 'Enter'){ e.preventDefault(); if(opts[fornActive]) chooseForn(opts[fornActive].dataset.value); }
+    else if(e.key === 'Escape'){ e.preventDefault(); closeForn(true); }
+    else if(e.key === 'Tab'){ closeForn(false); }
+  });
+  document.addEventListener('mousedown', function(e){
+    if(!document.getElementById('fornCombo').contains(e.target)) closeForn(false);
+  });
 
   function getFiltered(){
     var filStatus = document.getElementById('filStatus').value;
@@ -972,7 +1175,9 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     pMeta.textContent = 'Gerado em ' + dataHora + ' - ' + count + ' item(ns)';
     var pFiltros = document.createElement('p'); pFiltros.style.cssText = 'margin:0 0 14px;color:#333';
     pFiltros.textContent = 'Filial: ' + filialLabel + ' | Status: ' + statusLabel + ' | Estoque: ' + estoqueLabel +
-      (busca ? ' | Busca: "' + busca + '"' : '') + ' | Faixas: ' + bandsText;
+      (busca ? ' | Busca: "' + busca + '"' : '') +
+      (document.getElementById('filFornecedor').value ? ' | Fornecedor: ' + document.getElementById('filFornecedor').value.replace(/^like:/, '') : '') +
+      ' | Faixas: ' + bandsText;
 
     el.appendChild(h); el.appendChild(pMeta); el.appendChild(pFiltros);
   }

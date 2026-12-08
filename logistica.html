@@ -180,7 +180,8 @@ select option{background:var(--surface);color:var(--text);}
 /* ---------- Table ---------- */
 .table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;}
 .tablewrap{overflow:auto;max-height:calc(100vh - 140px);}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:1080px;font-size:14px;line-height:1.45;}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;font-size:14px;line-height:1.45;}
+@media (min-width:960px){table{min-width:0;}}
 th{
   position:sticky;top:0;z-index:2;background:var(--surface-2);color:var(--text-secondary);
   font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;text-align:left;
@@ -197,7 +198,7 @@ tbody tr:hover{filter:brightness(.985);}
 :root[data-theme="boibom"] tbody tr:hover{filter:brightness(1.08);}
 tbody tr:last-child td{border-bottom:none;}
 tbody td{background:var(--row-bg);box-shadow:1px 0 0 var(--row-bg);}
-td.produto{min-width:260px;max-width:360px;font-weight:500;color:var(--text);}
+td.produto{min-width:200px;max-width:360px;font-weight:500;color:var(--text);}
 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
 td.num.zero{color:var(--text-muted);}
 td.dias-col{text-align:center;}
@@ -212,6 +213,14 @@ th:first-child{z-index:3;background:var(--surface-2);}
 .dias-b2{background:var(--yellow-soft);color:var(--yellow);}
 .dias-b3{background:var(--blue-soft);color:var(--blue);}
 .dias-b4{background:var(--green-soft);color:var(--green);}
+@media (max-width:1279px){
+  table{font-size:13px;}
+  th{font-size:11px;padding:10px 8px;}
+  td{padding:10px 8px;}
+  td.produto{min-width:170px;}
+  th.num-h, th#thDias{min-width:0;}
+  .end-tag{margin-left:6px;padding:0 6px;}
+}
 tr.group-header td{box-shadow:none;position:static;background:var(--bg);color:var(--text-secondary);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--border);}
 
 tbody tr.band-vencido{--row-bg:var(--band-critico);}

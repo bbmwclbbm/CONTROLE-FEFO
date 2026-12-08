@@ -183,12 +183,30 @@ select option{background:var(--surface);color:var(--text);}
 .combo-list{list-style:none;margin:8px 0 0;padding:0;max-height:288px;overflow:auto;}
 .combo-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35;cursor:pointer;color:var(--text);}
 .combo-opt.active{background:var(--surface-2);}
-.combo-opt[aria-selected="true"]{font-weight:600;color:var(--accent);}
+.combo-opt[aria-selected="true"]{font-weight:600;}
 .combo-opt .combo-count{flex:0 0 auto;font-size:12.5px;font-weight:500;color:var(--text-muted);font-variant-numeric:tabular-nums;}
 .combo-opt.zero{color:var(--text-muted);}
-.combo-opt.pattern{font-weight:600;border-bottom:1px solid var(--border);border-radius:8px 8px 0 0;margin-bottom:4px;}
+.combo-btn.has-value{padding-right:64px;}
+.combo-clear{position:absolute;right:30px;top:50%;transform:translateY(-50%);width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--text-muted);cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease);}
+.combo-clear:hover{background:var(--surface-2);color:var(--text);}
+.combo-clear[hidden]{display:none;}
+.combo-clear svg.icon{width:15px;height:15px;}
+.combo-opt .opt-main{display:flex;align-items:center;gap:10px;min-width:0;}
+.combo-opt .opt-main span{overflow:hidden;text-overflow:ellipsis;}
+.check{flex:0 0 auto;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border-strong);background:var(--surface);display:grid;place-items:center;transition:background-color .15s var(--ease),border-color .15s var(--ease);}
+.check svg{width:12px;height:12px;stroke:#fff;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;}
+.combo-opt[aria-selected="true"] .check{background:var(--accent);border-color:var(--accent);}
+.combo-opt[aria-selected="true"] .check svg{opacity:1;}
+:root[data-theme="boibom"] .check svg{stroke:var(--accent-text);}
+.combo-opt.action{font-weight:600;color:var(--accent);border-bottom:1px solid var(--border);border-radius:8px 8px 0 0;margin-bottom:4px;}
+.combo-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding-top:10px;border-top:1px solid var(--border);font-size:13px;color:var(--text-secondary);}
+.combo-foot-actions{display:flex;align-items:center;gap:6px;}
+.link-btn{height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--text-secondary);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease);}
+.link-btn:hover{background:var(--surface-2);color:var(--text);}
+.link-btn:disabled{opacity:.45;cursor:default;background:transparent;}
+.small-btn{height:32px;padding:0 14px;border-radius:8px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--accent);transition:background-color .15s var(--ease);}
 .combo-empty{padding:12px 10px;font-size:14px;color:var(--text-muted);}
-.combo-hint{margin:8px 2px 2px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;line-height:1.5;color:var(--text-muted);}
+.combo-hint{margin:8px 2px 2px;font-size:12px;line-height:1.5;color:var(--text-muted);}
 .combo-hint b{color:var(--text-secondary);font-weight:600;}
 
 .bands{margin-top:20px;padding-top:20px;border-top:1px solid var(--border);}
@@ -468,18 +486,23 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
         <span id="fornLabel">Fornecedor</span>
         <div class="combo" id="fornCombo">
           <button type="button" class="combo-btn" id="fornBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="fornLabel fornBtnText"><span id="fornBtnText">Todos os fornecedores</span></button>
+          <button type="button" class="combo-clear" id="fornClear" aria-label="Limpar filtro de fornecedor" title="Limpar filtro" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
           <div class="combo-pop" id="fornPop" hidden>
             <span class="control">
               <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <input type="text" id="fornSearch" placeholder="Pesquisar fornecedor" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="fornList" aria-expanded="true">
             </span>
-            <ul class="combo-list" id="fornList" role="listbox" aria-labelledby="fornLabel"></ul>
-            <p class="combo-hint">Use <b>%</b> como curinga: <b>%kadao%</b> contém, <b>kadao%</b> começa com, <b>%bovino</b> termina com.</p>
+            <ul class="combo-list" id="fornList" role="listbox" aria-multiselectable="true" aria-labelledby="fornLabel"></ul>
+            <div class="combo-foot">
+              <span id="fornSelInfo">Nenhum selecionado</span>
+              <div class="combo-foot-actions">
+                <button type="button" class="link-btn" id="fornClearPop">Limpar</button>
+                <button type="button" class="primary small-btn" id="fornDone">Concluir</button>
+              </div>
+            </div>
+            <p class="combo-hint">Marque um ou mais. Use <b>%</b> como curinga: <b>%kadao%</b> contém, <b>kadao%</b> começa com, <b>%bovino</b> termina com.</p>
           </div>
         </div>
-        <select id="filFornecedor" hidden aria-hidden="true" tabindex="-1">
-          <option value="">Todos os fornecedores</option>
-        </select>
       </div>
     </div>
     <div class="bands">
@@ -628,28 +651,23 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
   function baseFiltered(){
     var filFilial = document.getElementById('filFilial').value;
     var busca = document.getElementById('filBusca').value.trim().toLowerCase();
-    var filForn = document.getElementById('filFornecedor').value;
     return items.filter(function(it){
       if(filFilial && String(it.f) !== filFilial) return false;
-      if(filForn && !fornFilterMatch(filForn, it.forn)) return false;
+      if(fornSel.size && !fornSel.has(it.forn || '')) return false;
       if(busca && it.p.toLowerCase().indexOf(busca) === -1) return false;
       return true;
     });
   }
 
-  /* O filtro guarda um nome exato ou um padrao "like:%kadao%" (todos os
-     fornecedores cujo nome combina). */
-  function fornFilterMatch(filtro, forn){
-    if(filtro.indexOf('like:') === 0) return !!forn && fornMatcher(filtro.slice(5))(forn);
-    return (forn || '') === filtro;
-  }
 
-  /* Lista de fornecedores: so os que tem itens na selecao atual (filial,
-     busca, faixas, status e estoque - tudo menos o proprio fornecedor), com
-     a contagem de itens. O fornecedor escolhido continua na lista com (0)
-     se outro filtro esvaziar a selecao dele. */
+  /* Lista de fornecedores (selecao multipla): mostra so os que tem itens na
+     selecao atual (filial, busca, faixas, status e estoque - tudo menos o
+     proprio fornecedor), com a contagem de itens. Os marcados continuam na
+     lista com (0) se outro filtro esvaziar a selecao deles. */
+  var fornSel = new Set();
   var fornOptions = [];
   var fornActive = -1;
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
   function supplierScope(){
     var filFilial = document.getElementById('filFilial').value;
@@ -666,35 +684,35 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
   }
 
   function populateFornecedorOptions(){
-    var sel = document.getElementById('filFornecedor');
-    var atual = sel.value;
     var counts = {};
     supplierScope().forEach(function(it){ if(it.forn) counts[it.forn] = (counts[it.forn] || 0) + 1; });
-    var isLike = atual.indexOf('like:') === 0;
-    if(atual && !isLike && !counts[atual]) counts[atual] = 0;
+    fornSel.forEach(function(nome){ if(!counts[nome]) counts[nome] = 0; });
     fornOptions = Object.keys(counts).sort(function(a,b){ return a.localeCompare(b, 'pt-BR'); })
       .map(function(nome){ return {name: nome, count: counts[nome]}; });
-    sel.innerHTML = '<option value="">Todos os fornecedores</option>';
-    fornOptions.forEach(function(o){
-      var opt = document.createElement('option');
-      opt.value = o.name; opt.textContent = o.name;
-      sel.appendChild(opt);
-    });
-    if(isLike){
-      var likeOpt = document.createElement('option');
-      likeOpt.value = atual; likeOpt.textContent = atual.slice(5);
-      sel.appendChild(likeOpt);
-    }
-    sel.value = atual;
-    var txt = document.getElementById('fornBtnText');
-    if(isLike){
-      var m = fornMatcher(atual.slice(5));
-      var n = fornOptions.reduce(function(t, o){ return t + (m(o.name) ? o.count : 0); }, 0);
-      txt.textContent = 'Combina com ' + atual.slice(5) + ' (' + n + ')';
-    } else {
-      txt.textContent = atual ? atual + ' (' + counts[atual] + ')' : 'Todos os fornecedores';
-    }
+    updateFornSummary();
     if(!document.getElementById('fornPop').hidden) renderFornList();
+  }
+
+  function fornCount(nome){
+    for(var i=0; i<fornOptions.length; i++){ if(fornOptions[i].name === nome) return fornOptions[i].count; }
+    return 0;
+  }
+
+  function updateFornSummary(){
+    var txt = document.getElementById('fornBtnText');
+    var btn = document.getElementById('fornBtn');
+    var clear = document.getElementById('fornClear');
+    var names = Array.from(fornSel);
+    var itens = names.reduce(function(n, nome){ return n + fornCount(nome); }, 0);
+    if(!names.length) txt.textContent = 'Todos os fornecedores';
+    else if(names.length === 1) txt.textContent = names[0] + ' (' + itens + ')';
+    else txt.textContent = names.length + ' fornecedores (' + itens + (itens === 1 ? ' item)' : ' itens)');
+    btn.classList.toggle('has-value', names.length > 0);
+    btn.title = names.length ? names.join(', ') : '';
+    clear.hidden = names.length === 0;
+    document.getElementById('fornSelInfo').textContent = !names.length ? 'Nenhum selecionado' :
+      names.length + (names.length === 1 ? ' selecionado · ' : ' selecionados · ') + itens + (itens === 1 ? ' item' : ' itens');
+    document.getElementById('fornClearPop').disabled = names.length === 0;
   }
 
   function normalizeText(t){
@@ -712,46 +730,75 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     return function(name){ return re.test(normalizeText(name)); };
   }
 
+  function currentFornRows(){
+    var query = document.getElementById('fornSearch').value.trim();
+    var match = fornMatcher(query);
+    var found = fornOptions.filter(function(o){ return match(o.name); });
+    if(!query) return [{kind: 'all', label: 'Todos os fornecedores'}].concat(found);
+    if(!found.length) return [];
+    var allChecked = found.every(function(o){ return fornSel.has(o.name); });
+    var sum = found.reduce(function(n, o){ return n + o.count; }, 0);
+    return [{kind: allChecked ? 'uncheckFound' : 'checkFound', names: found.map(function(o){ return o.name; }),
+      label: found.length === 1 ? (allChecked ? 'Desmarcar o encontrado' : 'Marcar o encontrado') :
+        (allChecked ? 'Desmarcar os ' : 'Marcar os ') + found.length + ' encontrados', count: sum}].concat(found);
+  }
+
   function renderFornList(){
     var list = document.getElementById('fornList');
-    var match = fornMatcher(document.getElementById('fornSearch').value);
-    var atual = document.getElementById('filFornecedor').value;
-    var total = fornOptions.reduce(function(n, o){ return n + o.count; }, 0);
-    var shown = [{name: '', label: 'Todos os fornecedores', count: total}]
-      .concat(fornOptions.filter(function(o){ return match(o.name); }).map(function(o){ return {name: o.name, label: o.name, count: o.count}; }));
-    var query = document.getElementById('fornSearch').value.trim();
-    if(query){
-      shown = shown.slice(1);
-      if(shown.length){
-        var sum = shown.reduce(function(n, o){ return n + o.count; }, 0);
-        shown.unshift({name: 'like:' + query, label: 'Todos que combinam com “' + query + '”', count: sum, pattern: true});
-      }
-    }
+    var rows = currentFornRows();
     list.innerHTML = '';
-    if(!shown.length){
+    if(!rows.length){
       var empty = document.createElement('li'); empty.className = 'combo-empty';
       empty.textContent = 'Nenhum fornecedor encontrado com esse nome na seleção atual.';
       list.appendChild(empty);
       fornActive = -1;
+      highlightForn();
       return;
     }
-    if(fornActive >= shown.length) fornActive = shown.length - 1;
-    shown.forEach(function(o, i){
+    if(fornActive >= rows.length) fornActive = rows.length - 1;
+    rows.forEach(function(r, i){
       var li = document.createElement('li');
-      li.className = 'combo-opt' + (o.count === 0 ? ' zero' : '') + (o.pattern ? ' pattern' : '') + (i === fornActive ? ' active' : '');
       li.id = 'fornOpt' + i;
       li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', o.name === atual ? 'true' : 'false');
-      li.dataset.value = o.name;
-      var name = document.createElement('span'); name.textContent = o.label;
-      var count = document.createElement('span'); count.className = 'combo-count';
-      count.textContent = o.count + (o.count === 1 ? ' item' : ' itens');
-      li.appendChild(name); li.appendChild(count);
-      li.addEventListener('mousedown', function(e){ e.preventDefault(); chooseForn(o.name); });
+      var main = document.createElement('span'); main.className = 'opt-main';
+      var label = document.createElement('span');
+      if(r.kind){
+        li.className = 'combo-opt action';
+        li.setAttribute('aria-selected', r.kind === 'all' && !fornSel.size ? 'true' : 'false');
+        label.textContent = r.label;
+      } else {
+        li.className = 'combo-opt' + (r.count === 0 ? ' zero' : '');
+        li.setAttribute('aria-selected', fornSel.has(r.name) ? 'true' : 'false');
+        var box = document.createElement('span'); box.className = 'check'; box.innerHTML = CHECK_SVG;
+        main.appendChild(box);
+        label.textContent = r.name;
+      }
+      main.appendChild(label);
+      li.appendChild(main);
+      if(r.kind !== 'all'){
+        var count = document.createElement('span'); count.className = 'combo-count';
+        count.textContent = r.count + (r.count === 1 ? ' item' : ' itens');
+        li.appendChild(count);
+      }
+      li.addEventListener('mousedown', function(e){ e.preventDefault(); e.stopPropagation(); fornActive = i; activateFornRow(r); });
       li.addEventListener('mousemove', function(){ if(fornActive !== i){ fornActive = i; highlightForn(); } });
       list.appendChild(li);
     });
     highlightForn();
+  }
+
+  function activateFornRow(r){
+    if(r.kind === 'all') fornSel.clear();
+    else if(r.kind === 'checkFound') r.names.forEach(function(n){ fornSel.add(n); });
+    else if(r.kind === 'uncheckFound') r.names.forEach(function(n){ fornSel.delete(n); });
+    else if(fornSel.has(r.name)) fornSel.delete(r.name);
+    else fornSel.add(r.name);
+    applyFornChange();
+  }
+
+  function applyFornChange(){
+    render();
+    if(!document.getElementById('fornPop').hidden) document.getElementById('fornSearch').focus();
   }
 
   function highlightForn(){
@@ -773,8 +820,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     document.getElementById('fornBtn').setAttribute('aria-expanded', 'true');
     var input = document.getElementById('fornSearch');
     input.value = '';
-    var atual = document.getElementById('filFornecedor').value;
-    fornActive = atual && atual.indexOf('like:') !== 0 ? fornOptions.findIndex(function(o){ return o.name === atual; }) + 1 : 0;
+    fornActive = 0;
     renderFornList();
     input.focus();
   }
@@ -785,16 +831,10 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     document.getElementById('fornBtn').setAttribute('aria-expanded', 'false');
     if(focusButton) document.getElementById('fornBtn').focus();
   }
-  function chooseForn(value){
-    var sel = document.getElementById('filFornecedor');
-    closeForn(true);
-    if(sel.value === value) return;
-    if(![].some.call(sel.options, function(o){ return o.value === value; })){
-      var opt = document.createElement('option'); opt.value = value; opt.textContent = value;
-      sel.appendChild(opt);
-    }
-    sel.value = value;
-    sel.dispatchEvent(new Event('change'));
+  function clearForn(){
+    if(!fornSel.size) return;
+    fornSel.clear();
+    applyFornChange();
   }
 
   document.getElementById('fornBtn').addEventListener('click', function(){
@@ -803,6 +843,9 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
   document.getElementById('fornBtn').addEventListener('keydown', function(e){
     if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); openForn(); }
   });
+  document.getElementById('fornClear').addEventListener('click', function(){ clearForn(); document.getElementById('fornBtn').focus(); });
+  document.getElementById('fornClearPop').addEventListener('click', clearForn);
+  document.getElementById('fornDone').addEventListener('click', function(){ closeForn(true); });
   document.getElementById('fornSearch').addEventListener('input', function(){
     fornActive = 0;
     renderFornList();
@@ -811,12 +854,12 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     var opts = document.querySelectorAll('#fornList .combo-opt');
     if(e.key === 'ArrowDown'){ e.preventDefault(); if(opts.length){ fornActive = Math.min(fornActive + 1, opts.length - 1); highlightForn(); } }
     else if(e.key === 'ArrowUp'){ e.preventDefault(); if(opts.length){ fornActive = Math.max(fornActive - 1, 0); highlightForn(); } }
-    else if(e.key === 'Enter'){ e.preventDefault(); if(opts[fornActive]) chooseForn(opts[fornActive].dataset.value); }
+    else if(e.key === 'Enter'){ e.preventDefault(); var rows = currentFornRows(); if(rows[fornActive]) activateFornRow(rows[fornActive]); }
     else if(e.key === 'Escape'){ e.preventDefault(); closeForn(true); }
     else if(e.key === 'Tab'){ closeForn(false); }
   });
   document.addEventListener('mousedown', function(e){
-    if(!document.getElementById('fornCombo').contains(e.target)) closeForn(false);
+    if(e.composedPath().indexOf(document.getElementById('fornCombo')) === -1) closeForn(false);
   });
 
   function getFiltered(){
@@ -1086,7 +1129,6 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
   document.getElementById('filStatus').addEventListener('change', render);
   document.getElementById('filEstoque').addEventListener('change', render);
   document.getElementById('filBusca').addEventListener('input', render);
-  document.getElementById('filFornecedor').addEventListener('change', render);
   document.getElementById('thDias').addEventListener('click', function(){ sortAsc = !sortAsc; render(); });
 
   async function getDownloads(){
@@ -1176,7 +1218,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     var pFiltros = document.createElement('p'); pFiltros.style.cssText = 'margin:0 0 14px;color:#333';
     pFiltros.textContent = 'Filial: ' + filialLabel + ' | Status: ' + statusLabel + ' | Estoque: ' + estoqueLabel +
       (busca ? ' | Busca: "' + busca + '"' : '') +
-      (document.getElementById('filFornecedor').value ? ' | Fornecedor: ' + document.getElementById('filFornecedor').value.replace(/^like:/, '') : '') +
+      (fornSel.size ? ' | Fornecedor: ' + Array.from(fornSel).join(', ') : '') +
       ' | Faixas: ' + bandsText;
 
     el.appendChild(h); el.appendChild(pMeta); el.appendChild(pFiltros);

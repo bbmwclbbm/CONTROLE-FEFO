@@ -351,9 +351,10 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
           <th>Un.</th>
           <th style="text-align:center">Disponivel</th>
           <th style="text-align:center">Venda de ontem</th>
-          <th style="text-align:center">Bloqueado</th>
+          <th style="text-align:center">Bloqueado (total)</th>
           <th>Pendente</th>
           <th id="thDias" style="cursor:pointer">Dias a vencer &#8645;</th>
+          <th style="text-align:center">Qtd. a vencer</th>
           <th>Validade</th>
           <th>Custo +ICMS (R$)</th>
           <th>Preço venda (R$)</th>
@@ -366,7 +367,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
       <tbody id="tbody"></tbody>
       <tfoot>
         <tr>
-          <td colspan="11" style="text-align:right">Totais (itens filtrados):</td>
+          <td colspan="12" style="text-align:right">Totais (itens filtrados):</td>
           <td class="readonly" id="footCusto">-</td>
           <td class="readonly" id="footVenda">-</td>
           <td class="readonly" id="footMarkup">-</td>
@@ -567,10 +568,10 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
     if(dbReady) syncToDb();
   }
   function stripId(it){
-    return {_id:it._id, p:it.p,f:it.f,u:it.u,q:it.q,d:it.d,v:it.v,c:it.c,s:it.s,st:it.st,bloq:it.bloq,pend:it.pend,forn:it.forn,n:it.n};
+    return {_id:it._id, p:it.p,f:it.f,u:it.u,q:it.q,qv:it.qv,d:it.d,v:it.v,c:it.c,s:it.s,st:it.st,bloq:it.bloq,pend:it.pend,forn:it.forn,n:it.n};
   }
   function dbBody(it){
-    return {p:it.p,f:it.f,u:it.u,q:it.q,d:it.d,v:it.v,c:it.c,s:it.s,st:it.st,bloq:it.bloq,pend:it.pend,forn:it.forn,n:it.n};
+    return {p:it.p,f:it.f,u:it.u,q:it.q,qv:it.qv,d:it.d,v:it.v,c:it.c,s:it.s,st:it.st,bloq:it.bloq,pend:it.pend,forn:it.forn,n:it.n};
   }
   function isAvaria(it){ return it.st === 'avaria'; }
 
@@ -1055,7 +1056,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
     if(list.length === 0){
       var tr = document.createElement('tr');
       var td = document.createElement('td');
-      td.colSpan = 15; td.className = 'empty';
+      td.colSpan = 16; td.className = 'empty';
       td.textContent = 'Nenhum item nessa selecao. Ajuste os filtros de dias a vencer, filial, status ou busca.';
       tr.appendChild(td); tbody.appendChild(tr);
     }
@@ -1086,6 +1087,8 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
       tr.appendChild(cellInput('num', it, 'bloq', 'number', true));
       tr.appendChild(cellInput('num', it, 'pend', 'number', true));
       tr.appendChild(diasCell(it));
+      var tdQv = document.createElement('td'); tdQv.className = 'readonly'; tdQv.textContent = fmtQty(it.qv);
+      tr.appendChild(tdQv);
       tr.appendChild(cellInput('', it, 'v', 'text'));
       tr.appendChild(cellInput('num', it, 'c', 'number'));
       tr.appendChild(cellInput('num', it, 's', 'number', true));
@@ -1329,7 +1332,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
     var list = getFiltered();
     var table = document.createElement('table'); table.className = 'print-table';
     var thead = document.createElement('thead'); var trh = document.createElement('tr');
-    ['Produto','Filial','Un.','Disponivel','Venda de ontem','Bloqueado','Pendente','Dias a vencer','Validade',
+    ['Produto','Filial','Un.','Disponivel','Venda de ontem','Bloqueado (total)','Pendente','Dias a vencer','Qtd. a vencer','Validade',
      'Custo +ICMS (R$)','Preço venda (R$)','Total custo (R$)','Total venda (R$)','Markup %'
     ].forEach(function(txt){ var th = document.createElement('th'); th.textContent = txt; trh.appendChild(th); });
     thead.appendChild(trh); table.appendChild(thead);
@@ -1367,6 +1370,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
       tr.appendChild(td(it.bloq ? fmtQty(it.bloq) : '-', true));
       tr.appendChild(td(it.pend ? fmtQty(it.pend) : '-', true));
       tr.appendChild(td(it.d === null || it.d === undefined ? '-' : it.d, true));
+      tr.appendChild(td(fmtQty(it.qv), true));
       tr.appendChild(td(it.v || '-'));
       tr.appendChild(td(it.c === null || it.c === undefined ? '-' : fmtMoney(it.c), true));
       tr.appendChild(td(it.s === null || it.s === undefined ? '-' : fmtMoney(it.s), true));
@@ -1379,7 +1383,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
 
     var tfoot = document.createElement('tfoot');
     var trf = document.createElement('tr');
-    var tdLabel = document.createElement('td'); tdLabel.colSpan = 11; tdLabel.style.textAlign = 'right'; tdLabel.style.fontWeight = '600';
+    var tdLabel = document.createElement('td'); tdLabel.colSpan = 12; tdLabel.style.textAlign = 'right'; tdLabel.style.fontWeight = '600';
     tdLabel.textContent = 'Totais (itens filtrados):';
     trf.appendChild(tdLabel);
     var markupTotal = (hasVenda && sumCusto) ? ((sumVenda - sumCusto) / sumCusto * 100) : null;
@@ -1430,7 +1434,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
      igual ao rodape "Totais (itens filtrados)" ja usado la embaixo. */
   function groupTotalsRow(label, stats){
     var tr = document.createElement('tr'); tr.className = 'group-header';
-    var tdLabel = document.createElement('td'); tdLabel.colSpan = 11;
+    var tdLabel = document.createElement('td'); tdLabel.colSpan = 12;
     tdLabel.textContent = label + ' (' + stats.count + ' item(ns))';
     tr.appendChild(tdLabel);
     var tdCusto = document.createElement('td'); tdCusto.className = 'num'; tdCusto.textContent = fmtMoney(stats.custo);
@@ -1461,14 +1465,14 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
   }
 
   document.getElementById('btnExportCsv').addEventListener('click', async function(){
-    var header = ['Produto','Filial','Un','Qtd','Venda de ontem','Dias a vencer','Validade','Custo +ICMS','Preço venda','Total custo','Total venda','Markup %'];
+    var header = ['Produto','Filial','Un','Qtd','Venda de ontem','Dias a vencer','Qtd. a vencer','Validade','Custo +ICMS','Preço venda','Total custo','Total venda','Markup %'];
     var rowOf = function(it){
       var totalCusto = (it.q||0)*(it.c||0);
       var totalVenda = (it.s !== null && it.s !== undefined) ? (it.q||0)*it.s : null;
       var temPreco = (it.s !== null && it.s !== undefined && it.c);
       var markup = temPreco ? ((it.s-it.c)/it.c*100) : null;
       var saiu = (it.saiu !== null && it.saiu !== undefined && it.saiu > 0) ? it.saiu : null;
-      return [it.p, it.f, it.u, csvNum(it.q,3), csvNum(saiu,3), it.d, it.v, csvNum(it.c,2), csvNum(it.s,2), csvNum(totalCusto,2), csvNum(totalVenda,2), csvNum(markup,1)].join(';');
+      return [it.p, it.f, it.u, csvNum(it.q,3), csvNum(saiu,3), it.d, csvNum(it.qv,3), it.v, csvNum(it.c,2), csvNum(it.s,2), csvNum(totalCusto,2), csvNum(totalVenda,2), csvNum(markup,1)].join(';');
     };
     var groups = splitVigor(getFiltered());
     var rows = [header.join(';')];
@@ -1603,7 +1607,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
      col3=rua, col4=predio, col5/col6=nivel, col7=status (Normal/Avaria),
      col9=data validade (Dt. Ven.), col10=(Dias) Vencimento, col16=Disponivel
      (quantidade). Sem coluna de unidade. */
-  var COL_1707_DEFAULT = {cod:0, desc:1, status:7, valid:9, dias:10, qtd:16};
+  var COL_1707_DEFAULT = {cod:0, desc:1, status:7, valid:9, dias:10, fis:13, qtd:16};
 
   function looksLike1707(rows){
     for(var i=0; i<Math.min(rows.length, 5); i++){
@@ -1632,7 +1636,8 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
         status: manualStatus !== undefined ? manualStatus : COL_1707_DEFAULT.status,
         valid: manualValid !== undefined ? manualValid : COL_1707_DEFAULT.valid,
         dias: manualDias !== undefined ? manualDias : COL_1707_DEFAULT.dias,
-        qtd: manualQtd !== undefined ? manualQtd : COL_1707_DEFAULT.qtd
+        qtd: manualQtd !== undefined ? manualQtd : COL_1707_DEFAULT.qtd,
+        fis: COL_1707_DEFAULT.fis
       }};
     }
     if(looksLike1707(rows)){
@@ -1737,6 +1742,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
 
         var qtd = parseNum(row[cfg.map.qtd]);
         if(qtd === null) continue;
+        var fis = cfg.map.fis !== undefined ? parseNum(row[cfg.map.fis]) : null;
         var dias = cfg.map.dias !== undefined ? parseNum(row[cfg.map.dias]) : null;
         var valid = cfg.map.valid !== undefined ? excelDateToStr(row[cfg.map.valid]) : '';
         var statusRaw = (cfg.map.status !== undefined && row[cfg.map.status] !== null && row[cfg.map.status] !== undefined)
@@ -1764,7 +1770,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
           custo = pick.custo; venda = pick.venda; bloq = pick.bloq; pend = pick.pend; forn = pick.forn;
           if(pick.un) un = pick.un;
         }
-        result.push({p: prodStr, f: filial, u: un, q: qtd, d: dias, v: valid, c: custo, s: venda, st: itemStatus, bloq: bloq, pend: pend, forn: forn, status: status, note: note});
+        result.push({p: prodStr, f: filial, u: un, q: qtd, qv: fis, d: dias, v: valid, c: custo, s: venda, st: itemStatus, bloq: bloq, pend: pend, forn: forn, status: status, note: note});
       }
     }
     return {items: consolidateItems(result)};
@@ -1781,6 +1787,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
         map[key] = g; out.push(g);
       } else {
         g.q = Math.round(((g.q || 0) + (it.q || 0)) * 1000) / 1000;
+        if(it.qv !== null && it.qv !== undefined) g.qv = Math.round(((g.qv || 0) + it.qv) * 1000) / 1000;
         g.n += it.n || 1;
       }
     });
@@ -1886,7 +1893,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
       }
 
       items = res.items.map(function(it){
-        return {_id:'auto-'+Math.random().toString(36).slice(2,10), p:it.p, f:it.f||'1', st:it.st||'normal', u:it.u, q:it.q, d:it.d, v:it.v, c:it.c||0, s:it.s, bloq:it.bloq, pend:it.pend, forn:it.forn, n:it.n};
+        return {_id:'auto-'+Math.random().toString(36).slice(2,10), p:it.p, f:it.f||'1', st:it.st||'normal', u:it.u, q:it.q, qv:it.qv, d:it.d, v:it.v, c:it.c||0, s:it.s, bloq:it.bloq, pend:it.pend, forn:it.forn, n:it.n};
       });
       saveItems(); render();
       touchImportMeta(items.length, 'replace');
@@ -1957,7 +1964,7 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);marg
   });
   function commitPreview(replace){
     var toAdd = previewItems.map(function(it){
-      return {_id:'n-'+Math.random().toString(36).slice(2,8), p:it.p, f:it.f||'1', st:it.st||'normal', u:it.u, q:it.q, d:it.d, v:it.v, c:it.c||0, s:it.s, bloq:it.bloq, pend:it.pend, forn:it.forn, n:it.n};
+      return {_id:'n-'+Math.random().toString(36).slice(2,8), p:it.p, f:it.f||'1', st:it.st||'normal', u:it.u, q:it.q, qv:it.qv, d:it.d, v:it.v, c:it.c||0, s:it.s, bloq:it.bloq, pend:it.pend, forn:it.forn, n:it.n};
     });
     items = replace ? toAdd : items.concat(toAdd);
     previewItems = [];

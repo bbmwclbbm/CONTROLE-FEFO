@@ -388,7 +388,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     <div>
       <p class="eyebrow">Logística · FEFO</p>
       <h1>Controle de validade</h1>
-      <p class="subtitle">Itens ordenados por dias a vencer, com disponível, bloqueado e preço de tabela de cada filial.</p>
+      <p class="subtitle">Itens ordenados por dias a vencer, com disponível, pendente e preço de tabela de cada filial.</p>
       <p class="status" id="autoLoadBanner"></p>
       <p class="status warn" id="manualImportBanner"></p>
     </div>
@@ -475,9 +475,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
         <span class="control select">
           <select id="filEstoque">
             <option value="">Todos</option>
-            <option value="bloqueado">Somente bloqueado</option>
             <option value="pendente">Somente pendente</option>
-            <option value="ambos">Bloqueado ou pendente</option>
             <option value="disponivel">Somente disponível</option>
           </select>
         </span>
@@ -529,7 +527,6 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
             <th>Un.</th>
             <th class="num-h">Disponível</th>
             <th class="num-h">Venda de ontem</th>
-            <th class="num-h">Bloqueado (total)</th>
             <th class="num-h">Pendente</th>
             <th id="thDias" title="Clique para inverter a ordem">Dias a vencer<svg class="icon" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg></th>
             <th class="num-h">Qtd. a vencer</th>
@@ -544,8 +541,8 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
 
   <p class="foot-note no-print">
     Versão da logística: mostra preço de tabela e estoque, sem custo nem markup. Os dados vêm dos relatórios 1707 e 8211
-    do repositório e são carregados ao abrir a página ou ao clicar em "Atualizar dados". "Bloqueado (total)" é o total
-    do produto na filial; a quantidade de cada validade está em "Qtd. a vencer".
+    do repositório e são carregados ao abrir a página ou ao clicar em "Atualizar dados". "Qtd. a vencer" é o estoque
+    físico de cada validade.
   </p>
 
   <footer class="site-footer">
@@ -1050,7 +1047,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     if(list.length === 0){
       var tr = document.createElement('tr');
       var td = document.createElement('td');
-      td.colSpan = 11; td.className = 'empty';
+      td.colSpan = 10; td.className = 'empty';
       td.textContent = 'Nenhum item nessa selecao. Ajuste os filtros de dias a vencer, filial, status ou busca.';
       tr.appendChild(td); tbody.appendChild(tr);
     }
@@ -1058,7 +1055,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     list.forEach(function(it){
       var group = isVigor(it) ? 'vigor' : 'outros';
       if(group !== lastGroup){
-        tbody.appendChild(groupHeaderRow(group === 'vigor' ? 'VIGOR' : 'OUTROS ITENS', 11));
+        tbody.appendChild(groupHeaderRow(group === 'vigor' ? 'VIGOR' : 'OUTROS ITENS', 10));
         lastGroup = group;
       }
       var tr = document.createElement('tr');
@@ -1072,7 +1069,6 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
       tr.appendChild(td(it.u || '-', 'muted'));
       tr.appendChild(td(fmtQty(it.q), 'num' + (it.q ? '' : ' zero')));
       tr.appendChild(td((it.saiu !== null && it.saiu !== undefined && it.saiu > 0) ? fmtQty(it.saiu) : '-', 'num'));
-      tr.appendChild(td(it.bloq ? fmtQty(it.bloq) : '-', 'num'));
       tr.appendChild(td(it.pend ? fmtQty(it.pend) : '-', 'num'));
       var tdDias = td('', 'dias-col');
       var pill = document.createElement('span');
@@ -1162,10 +1158,10 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
   }
 
   document.getElementById('btnExportCsv').addEventListener('click', async function(){
-    var header = ['Produto','Filial','Un','Disponivel','Venda de ontem','Bloqueado (total)','Pendente','Dias a vencer','Qtd. a vencer','Validade','Preco tabela'];
+    var header = ['Produto','Filial','Un','Disponivel','Venda de ontem','Pendente','Dias a vencer','Qtd. a vencer','Validade','Preco tabela'];
     var rowOf = function(it){
       var saiu = (it.saiu !== null && it.saiu !== undefined && it.saiu > 0) ? it.saiu : null;
-      return [it.p, it.f, it.u, csvNum(it.q,3), csvNum(saiu,3), it.bloq ? csvNum(it.bloq,3) : '', it.pend ? csvNum(it.pend,3) : '', it.d, csvNum(it.qv,3), it.v, csvNum(it.s,2)].join(';');
+      return [it.p, it.f, it.u, csvNum(it.q,3), csvNum(saiu,3), it.pend ? csvNum(it.pend,3) : '', it.d, csvNum(it.qv,3), it.v, csvNum(it.s,2)].join(';');
     };
     var groups = splitVigor(getFiltered());
     var rows = [header.join(';')];
@@ -1231,7 +1227,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     var list = getFiltered();
     var table = document.createElement('table'); table.className = 'print-table';
     var thead = document.createElement('thead'); var trh = document.createElement('tr');
-    ['Produto','Filial','Un.','Disponivel','Venda de ontem','Bloqueado (total)','Pendente','Dias a vencer','Qtd. a vencer','Validade']
+    ['Produto','Filial','Un.','Disponivel','Venda de ontem','Pendente','Dias a vencer','Qtd. a vencer','Validade']
       .forEach(function(txt){ var th = document.createElement('th'); th.textContent = txt; trh.appendChild(th); });
     thead.appendChild(trh); table.appendChild(thead);
 
@@ -1240,7 +1236,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     list.forEach(function(it){
       var group = isVigor(it) ? 'vigor' : 'outros';
       if(group !== lastGroup){
-        tbody.appendChild(groupHeaderRow(group === 'vigor' ? 'VIGOR' : 'OUTROS ITENS', 10));
+        tbody.appendChild(groupHeaderRow(group === 'vigor' ? 'VIGOR' : 'OUTROS ITENS', 9));
         lastGroup = group;
       }
       var tr = document.createElement('tr'); tr.className = 'band-' + bandKey(it.d);
@@ -1253,7 +1249,6 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
       tr.appendChild(td(it.u || '-'));
       tr.appendChild(td(fmtQty(it.q), true));
       tr.appendChild(td((it.saiu !== null && it.saiu !== undefined && it.saiu > 0) ? fmtQty(it.saiu) : '-', true));
-      tr.appendChild(td(it.bloq ? fmtQty(it.bloq) : '-', true));
       tr.appendChild(td(it.pend ? fmtQty(it.pend) : '-', true));
       tr.appendChild(td(it.d === null || it.d === undefined ? '-' : it.d, true, 'dias-col'));
       tr.appendChild(td(fmtQty(it.qv), true));

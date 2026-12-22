@@ -990,7 +990,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
     var r = await fetch(url);
     if(!r.ok) throw new Error('HTTP ' + r.status + ' ao buscar ' + path + ' no commit ' + sha);
     var buf = await r.arrayBuffer();
-    var wb = XLSX.read(buf, {type:'array', cellDates:true});
+    var wb = XLSX.read(buf, {type:'array', cellDates:false});
     var sheet = wb.Sheets[wb.SheetNames[0]];
     return XLSX.utils.sheet_to_json(sheet, {header:1, raw:true, defval:null});
   }
@@ -1443,7 +1443,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
       if(!r.ok) throw new Error('HTTP ' + r.status + ' ao buscar ' + url);
       return r.arrayBuffer();
     }).then(function(buf){
-      var wb = XLSX.read(buf, {type:'array', cellDates:true});
+      var wb = XLSX.read(buf, {type:'array', cellDates:false});
       var sheet = wb.Sheets[wb.SheetNames[0]];
       return XLSX.utils.sheet_to_json(sheet, {header:1, raw:true, defval:null});
     });
@@ -1502,7 +1502,7 @@ tbody tr.band-b4{--row-bg:var(--band-b4);}
      ela volta a mostrar os dados do repositorio. */
   function readFileAsRows(file){
     return file.arrayBuffer().then(function(buf){
-      var wb = XLSX.read(buf, {type:'array', cellDates:true});
+      var wb = XLSX.read(buf, {type:'array', cellDates:false});
       var sheet = wb.Sheets[wb.SheetNames[0]];
       return XLSX.utils.sheet_to_json(sheet, {header:1, raw:true, defval:null});
     });
